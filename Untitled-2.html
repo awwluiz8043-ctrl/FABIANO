@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AjudaJá - Rede de Apadrinhamento e Sonhos</title>
+    <style>
+        :root {
+            --primary: #E53935;
+            --primary-hover: #C62828;
+            --background: #F4F7F6;
+            --card-bg: #FFFFFF;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+            --border-color: #E2E8F0;
+            --success: #38A169;
+            
+            /* Cores das Categorias */
+            --cat-games: #6B46C1;
+            --cat-eletro: #2B6CB0;
+            --cat-alimentos: #DD6B20;
+            --cat-roupas: #319795;
+            --cat-saude: #C53030;
+            --cat-outros: #4A5568;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text-main);
+            padding-top: 80px;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            color: var(--primary);
+            font-size: 26px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary);
+            background: rgba(229, 57, 53, 0.05);
+        }
+
+        .btn-header {
+            background: var(--primary);
+            color: white !important;
+        }
+        .btn-header:hover {
+            background: var(--primary-hover) !important;
+        }
+
+        /* NAVEGAÇÃO SPA */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FILTROS DO MURAL */
+        .search-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 14px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-container input, .search-container select {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background-color: #FAFAFA;
+        }
+
+        /* GRID DE PEDIDOS */
+        .grid-pedidos {
+            max-width: 1200px;
+            margin: 0 auto 60px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .card-pedido {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-badge.aberto { background: #EBF8FF; color: #2B6CB0; }
+        .status-badge.concluido { background: #C6F6D5; color: #22543D; }
+
+        .tag-categoria {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            color: #FFF;
+            width: fit-content;
+        }
+        .Videogames { background: var(--cat-games); }
+        .Eletrodomésticos { background: var(--cat-eletro); }
+        .Alimentos { background: var(--cat-alimentos); }
+        .Roupas { background: var(--cat-roupas); }
+        .Saúde { background: var(--cat-saude); }
+        .Outros { background: var(--cat-outros); }
+
+        /* DASHBOARD PRIVADO */
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar-perfil {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            height: fit-content;
+        }
+
+        .dash-menu-btn {
+            width: 100%;
+            padding: 12px 15px;
+            text-align: left;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dash-menu-btn.active, .dash-menu-btn:hover {
+            background: rgba(229, 57, 53, 0.05);
+            color: var(--primary);
+        }
+
+        .main-dashboard {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sub-panel { display: none; }
+        .sub-panel.active { display: block; }
+
+        /* TABELAS PRO */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+        th { background: #FAFAFA; font-weight: 700; }
+
+        /* CHAT SISTEMA */
+        .chat-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            height: calc(100vh - 150px);
+            background: var(--card-bg);
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .chat-sidebar { border-right: 1px solid var(--border-color); background: #FAFBFB; overflow-y: auto; }
+        .chat-user-item { padding: 18px 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+        .chat-user-item:hover, .chat-user-item.active { background: #FFF; border-left: 4px solid var(--primary); }
+
+        .chat-window { display: flex; flex-direction: column; justify-content: space-between; background: #F7FAFC; }
+        .chat-messages { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        
+        .msg { max-width: 65%; padding: 12px 18px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+        .msg.sent { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg.received { background: #E2E8F0; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 2px; }
+
+        .chat-input-area { padding: 20px; background: #FFF; border-top: 1px solid var(--border-color); display: flex; gap: 15px; }
+        .chat-input-area input { flex: 1; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; outline: none; }
+
+        /* INTERFACES GERAIS */
+        .btn-ui { padding: 12px 24px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; justify-content: center; transition: all 0.2s; }
+        .btn-ui.primary { background: var(--primary); color: white; }
+        .btn-ui.primary:hover { background: var(--primary-hover); }
+        .btn-ui.secondary { background: #EDF2F7; color: #4A5568; }
+        .btn-ui.success { background: var(--success); color: white; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .janela { background: white; padding: 35px; border-radius: 18px; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; max-height: 90vh; overflow-y: auto; }
+        .janela input, .janela textarea, .janela select { padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 15px; width: 100%; outline: none; }
+
+        #novoPedidoBtn {
+            position: fixed; bottom: 35px; right: 35px; background: var(--primary); color: white; border: none;
+            padding: 16px 28px; border-radius: 30px; font-size: 16px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 8px 24px rgba(229, 57, 53, 0.35); z-index: 90; display: flex; align-items: center; gap: 8px;
+        }
+
+        .hero-banner { background: linear-gradient(135deg, var(--primary), #FF6B6B); color: white; text-align: center; padding: 100px 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- NAV BAR -->
+    <header>
+        <div class="logo" onclick="switchView('home')">❤️ AjudaJá Apadrinhamento</div>
+        <nav>
+            <a onclick="switchView('home')" id="nav-home" class="active">Início</a>
+            <a onclick="switchView('explorar')" id="nav-explorar">Mural de Desejos</a>
+            <a onclick="switchView('dashboard')" id="nav-dashboard" style="display:none">Meu Painel</a>
+            <a onclick="switchView('chat')" id="nav-chat" style="display:none">Mensagens (<span id="chat-count">0</span>)</a>
+            <a onclick="abrirModal('loginModal')" id="btn-entrar">Entrar</a>
+            <a onclick="abrirModal('cadastroModal')" id="btn-cadastrar" class="btn-header">Criar Conta</a>
+            <a onclick="logout()" id="btn-sair" style="display:none">Sair</a>
+        </nav>
+    </header>
+
+    <!-- ABA 1: INTRODUÇÃO -->
+    <section id="view-home" class="view-section active">
+        <div class="hero-banner">
+            <h1 style="font-size: 48px; margin-bottom: 20px; font-weight: 800;">Realize o pedido de alguém hoje.</h1>
+            <p style="font-size: 19px; max-width: 750px; margin: 0 auto 35px auto;">Uma rede de solidariedade direta. Pessoas comuns publicam o que precisam (como um PS4 para o filho ou uma máquina de lavar) e padrinhos compram e dão de presente.</p>
+            <button class="btn-ui secondary" onclick="switchView('explorar')" style="padding: 16px 45px; border-radius: 30px;">Ver Pedidos de Ajuda</button>
+        </div>
+    </section>
+
+    <!-- ABA 2: MURAL DE DESEJOS -->
+    <section id="view-explorar" class="view-section">
+        <div class="search-container">
+            <input type="text" id="filtroBusca" placeholder="🔍 Buscar por PS4, fogão, berço..." oninput="filtrarPedidos()">
+            
+            <select id="filtroEstado" onchange="carregarCidadesAPI('filtroEstado', 'filtroCidade', filtrarPedidos)">
+                <option value="">Todos os Estados</option>
+            </select>
+            
+            <select id="filtroCidade" onchange="filtrarPedidos()" disabled>
+                <option value="">Selecione um Estado primeiro</option>
+            </select>
+
+            <select id="filtroCategoria" onchange="filtrarPedidos()">
+                <option value="">Todas as Categorias</option>
+                <option value="Videogames">🎮 Videogames & Jogos</option>
+                <option value="Eletrodomésticos">📺 Eletrodomésticos & Casa</option>
+                <option value="Alimentos">🍚 Alimentos / Suprimentos</option>
+                <option value="Roupas">👕 Roupas e Agasalhos</option>
+                <option value="Saúde">💊 Itens Médicos / Saúde</option>
+                <option value="Outros">📦 Outras Necessidades</option>
+            </select>
+        </div>
+        <div class="grid-pedidos" id="muralPedidosGrid"></div>
+    </section>
+
+    <!-- ABA 3: MEU PAINEL -->
+    <section id="view-dashboard" class="view-section">
+        <div class="dashboard-container">
+            <div class="sidebar-perfil">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 60px; margin-bottom: 10px;">👤</div>
+                    <h3 id="lblNomeSidebar">Carregando...</h3>
+                    <p id="lblCidadeSidebar" style="color: var(--text-muted); font-size: 14px;">Cidade</p>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                <button class="dash-menu-btn active" id="btnSubPedidos" onclick="switchSubPanel('pedidos')">📦 Meus Pedidos Abertos</button>
+                <button class="dash-menu-btn" id="btnSubPerfil" onclick="switchSubPanel('perfil')">🛠️ Editar Meus Dados</button>
+            </div>
+
+            <div class="main-dashboard">
+                <!-- MEUS PEDIDOS -->
+                <div id="sub-pedidos" class="sub-panel active">
+                    <h2>Meus Pedidos de Presente/Auxílio</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Monitore, edite ou altere o status do seu pedido quando ganhar o presente.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Pedido</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaMeusPedidosTabela"></tbody>
+                    </table>
+                </div>
+
+                <!-- EDITAR PERFIL -->
+                <div id="sub-perfil" class="sub-panel">
+                    <h2>Configurações do Perfil</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 25px;">Mantenha sua localização correta para que o doador possa enviar as compras.</p>
+                    <div style="display:flex; flex-direction:column; gap:15px; max-width:500px;">
+                        <div>
+                            <label style="font-weight:600;">Seu Nome Completo</label>
+                            <input type="text" id="txtEditNome" style="width:100%; padding:12px; margin-top:5px; border-radius:8px; border:1px solid var(--border-color);">
+                        </div>
+                        <div>
+                            <label style="font-weight:600;">Estado (UF)</label>
+                            <select id="editEstado" style="width:100%; padding:12px; margin-top:5px; border-radius:8px; border:1px solid var(--border-color);" onchange="carregarCidadesAPI('editEstado', 'editCidade')">
+                                <option value="">Selecione</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-weight:600;">Cidade</label>
+                            <select id="editCidade" style="width:100%; padding:12px; margin-top:5px; border-radius:8px; border:1px solid var(--border-color);" disabled>
+                                <option value="">Selecione o Estado</option>
+                            </select>
+                        </div>
+                        <button class="btn-ui primary" style="align-self:flex-start;" onclick="salvarPerfilDoUsuario()">Salvar Dados</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABA 4: MENSAGENS -->
+    <section id="view-chat" class="view-section">
+        <div class="chat-container">
+            <div class="chat-sidebar" id="containerCanaisChat"></div>
+            <div class="chat-window" id="janelaConversacaoFoco">
+                <div style="padding: 50px; text-align: center; color: var(--text-muted); margin: auto;">
+                    <h3>Selecione uma conversa para alinhar o endereço de entrega ou envio do presente.</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTÃO FLUTUANTE -->
+    <button id="novoPedidoBtn" onclick="verificarAberturaDePedido()">
+        <span>+</span> Fazer um Pedido
+    </button>
+
+    <!-- MODAL: CRIAR / EDITAR PEDIDO -->
+    <div id="modalNovoPedido" class="modal">
+        <div class="janela">
+            <h2 id="tituloModalPedido">O que você está precisando?</h2>
+            <select id="formPedidoCategoria">
+                <option value="Videogames">🎮 Videogames & Jogos</option>
+                <option value="Eletrodomésticos">📺 Eletrodomésticos & Casa</option>
+                <option value="Alimentos">🍚 Alimentos / Suprimentos</option>
+                <option value="Roupas">👕 Roupas e Agasalhos</option>
+                <option value="Saúde">💊 Itens Médicos / Saúde</option>
+                <option value="Outros">📦 Outras Necessidades</option>
+            </select>
+            <input type="text" id="formPedidoTitulo" placeholder="Ex: PlayStation 4 para meus filhos de presente">
+            <textarea id="formPedidoDescricao" placeholder="Conte por que você precisa deste item..."></textarea>
+            <button class="btn-ui primary" id="btnSalvarPedidoAcao" onclick="salvarPedidoNoSistema()">Publicar no Mural</button>
+            <button class="btn-ui secondary" onclick="fecharModais()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- MODAL: LOGIN -->
+    <div id="loginModal" class="modal">
+        <div class="janela">
+            <h2>Entrar na Conta</h2>
+            <input type="email" id="loginEmail" placeholder="Seu E-mail">
+            <input type="password" id="loginSenha" placeholder="Sua Senha">
+            <button class="btn-ui primary" onclick="executarLogin()">Acessar</button>
+            <button class="btn-ui secondary" onclick="fecharModais()">Voltar</button>
+        </div>
+    </div>
+
+    <!-- MODAL: CADASTRO -->
+    <div id="cadastroModal" class="modal">
+        <div class="janela">
+            <h2>Criar Nova Conta</h2>
+            <input type="text" id="cadNome" placeholder="Seu Nome Completo">
+            
+            <label style="font-size: 14px; font-weight: 600; margin-bottom: -10px;">Estado (UF)</label>
+            <select id="cadEstado" onchange="carregarCidadesAPI('cadEstado', 'cadCidade')">
+                <option value="">Selecione seu Estado</option>
+            </select>
+            
+            <label style="font-size: 14px; font-weight: 600; margin-bottom: -10px;">Cidade</label>
+            <select id="cadCidade" disabled>
+                <option value="">Selecione o Estado primeiro</option>
+            </select>
+
+            <input type="email" id="cadEmail" placeholder="E-mail de Acesso">
+            <input type="password" id="cadSenha" placeholder="Crie uma Senha">
+            <button class="btn-ui primary" onclick="executarCadastro()">Cadastrar</button>
+            <button class="btn-ui secondary" onclick="fecharModais()">Voltar</button>
+        </div>
+    </div>
+
+    <script>
+        // BANCO DE DADOS EM LOCALSTORAGE
+        let dbPedidos = JSON.parse(localStorage.getItem("p2p_pedidos")) || [
+            { id: 1, donoId: 50, nome: "Guilherme Santos", estado: "BA", cidade: "Ipiaú", categoria: "Videogames", titulo: "Um PlayStation 4 usado ou novo", descricao: "Estou fazendo esse pedido para dar de presente de aniversário para o meu filho mais novo. Infelizmente não tenho renda para comprar um no momento.", status: "aberto" }
+        ];
+        let dbUsuarios = JSON.parse(localStorage.getItem("p2p_usuarios")) || [];
+        let dbChats = JSON.parse(localStorage.getItem("p2p_chats")) || [];
+        
+        let usuarioLogado = JSON.parse(localStorage.getItem("p2p_sessao")) || null;
+        let chatAtivoId = null;
+        let idPedidoEdicao = null;
+
+        // --- INTEGRAÇÃO COM A API DO IBGE (ESTADOS E CIDADES DINÂMICOS) ---
+        async function inicializarEstadosAPI() {
+            try {
+                const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?sigla=UF&orderBy=nome");
+                const estados = await response.json();
+                
+                const selects = ['filtroEstado', 'cadEstado', 'editEstado'];
+                selects.forEach(id => {
+                    const selectEl = document.getElementById(id);
+                    if (!selectEl) return;
+                    estados.forEach(est => {
+                        const option = document.createElement('option');
+                        option.value = est.sigla;
+                        option.innerText = `${est.nome} (${est.sigla})`;
+                        selectEl.appendChild(option);
+                    });
+                });
+            } catch (error) {
+                console.error("Erro ao buscar estados da API do IBGE:", error);
+            }
+        }
+
+        async function carregarCidadesAPI(idSelectEstado, idSelectCidade, callbackOpcional = null) {
+            const estadoSigla = document.getElementById(idSelectEstado).value;
+            const selectCidade = document.getElementById(idSelectCidade);
+            
+            selectCidade.innerHTML = '<option value="">Carregando cidades...</option>';
+            
+            if (!estadoSigla) {
+                selectCidade.innerHTML = '<option value="">Selecione um Estado primeiro</option>';
+                selectCidade.disabled = true;
+                if(callbackOpcional) callbackOpcional();
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${estadoSigla}/municipios?orderBy=nome`);
+                const cidades = await response.json();
+                
+                selectCidade.innerHTML = '<option value="">Todas as cidades / Escolha</option>';
+                selectCidade.disabled = false;
+
+                cidades.forEach(cid => {
+                    const option = document.createElement('option');
+                    option.value = cid.nome;
+                    option.innerText = cid.nome;
+                    selectCidade.appendChild(option);
+                });
+
+                if(callbackOpcional) callbackOpcional();
+            } catch (error) {
+                console.error("Erro ao buscar cidades da API do IBGE:", error);
+                selectCidade.innerHTML = '<option value="">Erro ao carregar</option>';
+            }
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            
+            const v = document.getElementById(`view-${viewName}`);
+            const n = document.getElementById(`nav-${viewName}`);
+            if(v) v.classList.add('active');
+            if(n) n.classList.add('active');
+
+            if(viewName === 'explorar') carregarGridExplorar();
+            if(viewName === 'dashboard') carregarDashboardSessao();
+            if(viewName === 'chat') carregarEstruturaMensagens();
+        }
+
+        function switchSubPanel(subName) {
+            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.dash-menu-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`sub-${subName}`).classList.add('active');
+            if(subName === 'pedidos') document.getElementById('btnSubPedidos').classList.add('active');
+            if(subName === 'perfil') document.getElementById('btnSubPerfil').classList.add('active');
+        }
+
+        function abrirModal(id) {
+            fecharModais();
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function fecharModais() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            idPedidoEdicao = null;
+        }
+
+        // AUTH & USUÁRIO
+        function executarCadastro() {
+            const nome = document.getElementById('cadNome').value;
+            const estado = document.getElementById('cadEstado').value;
+            const city = document.getElementById('cadCidade').value;
+            const email = document.getElementById('cadEmail').value;
+            const senha = document.getElementById('cadSenha').value;
+
+            if(!nome || !estado || !city || !email || !senha) return alert("Preencha todos os campos.");
+
+            const user = { id: Date.now(), nome, estado, cidade: city, email, senha };
+            dbUsuarios.push(user);
+            localStorage.setItem("p2p_usuarios", JSON.stringify(dbUsuarios));
+            
+            logarUsuarioSessao(user);
+        }
+
+        function executarLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            const user = dbUsuarios.find(u => u.email === email && u.senha === senha);
+
+            if(user) logarUsuarioSessao(user);
+            else alert("Dados incorretos.");
+        }
+
+        function logarUsuarioSessao(userObj) {
+            usuarioLogado = userObj;
+            localStorage.setItem("p2p_sessao", JSON.stringify(usuarioLogado));
+            fecharModais();
+            checarEstadoSessao();
+            switchView('dashboard');
+        }
+
+        function logout() {
+            usuarioLogado = null;
+            localStorage.removeItem("p2p_sessao");
+            checarEstadoSessao();
+            switchView('home');
+        }
+
+        function checarEstadoSessao() {
+            if(usuarioLogado) {
+                document.getElementById('btn-entrar').style.display = 'none';
+                document.getElementById('btn-cadastrar').style.display = 'none';
+                document.getElementById('btn-sair').style.display = 'inline-block';
+                document.getElementById('nav-dashboard').style.display = 'inline-block';
+                document.getElementById('nav-chat').style.display = 'inline-block';
+                atualizarContagemMensagens();
+            } else {
+                document.getElementById('btn-entrar').style.display = 'inline-block';
+                document.getElementById('btn-cadastrar').style.display = 'inline-block';
+                document.getElementById('btn-sair').style.display = 'none';
+                document.getElementById('nav-dashboard').style.display = 'none';
+                document.getElementById('nav-chat').style.display = 'none';
+            }
+        }
+
+        async function salvarPerfilDoUsuario() {
+            usuarioLogado.nome = document.getElementById('txtEditNome').value;
+            usuarioLogado.estado = document.getElementById('editEstado').value;
+            usuarioLogado.cidade = document.getElementById('editCidade').value;
+
+            dbUsuarios = dbUsuarios.map(u => u.id === usuarioLogado.id ? usuarioLogado : u);
+            localStorage.setItem("p2p_usuarios", JSON.stringify(dbUsuarios));
+            localStorage.setItem("p2p_sessao", JSON.stringify(usuarioLogado));
+
+            dbPedidos = dbPedidos.map(p => {
+                if(p.donoId === usuarioLogado.id) {
+                    p.nome = usuarioLogado.nome;
+                    p.estado = usuarioLogado.estado;
+                    p.cidade = usuarioLogado.cidade;
+                }
+                return p;
+            });
+            localStorage.setItem("p2p_pedidos", JSON.stringify(dbPedidos));
+
+            alert("Perfil Atualizado!");
+            carregarDashboardSessao();
+        }
+
+        // PEDIDOS DE AJUDA
+        function verificarAberturaDePedido() {
+            if(!usuarioLogado) {
+                alert("Faça login para publicar seu pedido no mural.");
+                abrirModal('loginModal');
+                return;
+            }
+            document.getElementById('tituloModalPedido').innerText = "O que você está precisando?";
+            document.getElementById('btnSalvarPedidoAcao').innerText = "Publicar no Mural";
+            document.getElementById('formPedidoTitulo').value = "";
+            document.getElementById('formPedidoDescricao').value = "";
+            abrirModal('modalNovoPedido');
+        }
+
+        function abrirEdicaoDePedido(id) {
+            const p = dbPedidos.find(item => item.id === id);
+            if(!p) return;
+
+            idPedidoEdicao = id;
+            document.getElementById('tituloModalPedido').innerText = "Editar Meu Pedido";
+            document.getElementById('btnSalvarPedidoAcao').innerText = "Salvar Alterações";
+            document.getElementById('formPedidoCategoria').value = p.categoria;
+            document.getElementById('formPedidoTitulo').value = p.titulo;
+            document.getElementById('formPedidoDescricao').value = p.descricao;
+            
+            abrirModal('modalNovoPedido');
+        }
+
+        function salvarPedidoNoSistema() {
+            const cat = document.getElementById('formPedidoCategoria').value;
+            const tit = document.getElementById('formPedidoTitulo').value;
+            const desc = document.getElementById('formPedidoDescricao').value;
+
+            if(!tit || !desc) return alert("Descreva o item para que o doador possa te ajudar.");
+
+            if(idPedidoEdicao) {
+                dbPedidos = dbPedidos.map(item => {
+                    if(item.id === idPedidoEdicao) {
+                        item.categoria = cat;
+                        item.titulo = tit;
+                        item.descricao = desc;
+                    }
+                    return item;
+                });
+                alert("Pedido modificado!");
+            } else {
+                const novoPost = {
+                    id: Date.now(),
+                    donoId: usuarioLogado.id,
+                    nome: usuarioLogado.nome,
+                    estado: usuarioLogado.estado,
+                    cidade: usuarioLogado.cidade,
+                    categoria: cat, titulo: tit, descricao: desc, status: "aberto"
+                };
+                dbPedidos.push(novoPost);
+                alert("Pedido lançado! Torcendo para um padrinho ver.");
+            }
+
+            localStorage.setItem("p2p_pedidos", JSON.stringify(dbPedidos));
+            fecharModais();
+            switchView('explorar');
+        }
+
+        function alternarStatusAtendido(id) {
+            dbPedidos = dbPedidos.map(p => {
+                if(p.id === id) {
+                    p.status = p.status === 'aberto' ? 'concluido' : 'aberto';
+                }
+                return p;
+            });
+            localStorage.setItem("p2p_pedidos", JSON.stringify(dbPedidos));
+            carregarDashboardSessao();
+        }
+
+        function deletarPedido(id) {
+            if(confirm("Remover este pedido do mural definitivamente?")) {
+                dbPedidos = dbPedidos.filter(p => p.id !== id);
+                localStorage.setItem("p2p_pedidos", JSON.stringify(dbPedidos));
+                carregarDashboardSessao();
+            }
+        }
+
+        // RENDERIZADORES
+        function carregarGridExplorar(dadosFiltrados = null) {
+            const grid = document.getElementById('muralPedidosGrid');
+            grid.innerHTML = "";
+            const dados = dadosFiltrados || dbPedidos;
+
+            dados.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'card-pedido';
+                card.innerHTML = `
+                    <span class="status-badge ${p.status}">${p.status === 'aberto' ? 'Aguardando Padrinho' : 'Item Ganhado! ❤️'}</span>
+                    <div>
+                        <span class="tag-categoria ${p.categoria}">${p.categoria}</span>
+                        <h3 style="font-size:18px; margin-bottom:10px; padding-right:80px;">${p.titulo}</h3>
+                        <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">${p.descricao}</p>
+                    </div>
+                    <div>
+                        <hr style="border:none; border-top:1px solid var(--border-color); margin:20px 0;">
+                        <div style="font-size:13px; color:#4A5568; margin-bottom:15px;">
+                            <strong>👤 Quem precisa:</strong> ${p.nome}<br>
+                            <strong>📍 Destino:</strong> ${p.cidade} - ${p.estado}
+                        </div>
+                        ${p.status === 'aberto' ? 
+                        `<button class="btn-ui primary" style="width:100%;" onclick="iniciarContatoPadrinho(${p.donoId}, '${p.nome}')">🎁 Comprar / Dar de Presente</button>` : 
+                        `<button class="btn-ui success" style="width:100%; cursor:default;" disabled>Abençoado por um Padrinho!</button>`}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filtrarPedidos() {
+            const busca = document.getElementById('filtroBusca').value.toLowerCase();
+            const uf = document.getElementById('filtroEstado').value;
+            const cidade = document.getElementById('filtroCidade').value;
+            const categoria = document.getElementById('filtroCategoria').value;
+
+            const filtrados = dbPedidos.filter(p => {
+                return (p.titulo.toLowerCase().includes(busca) || p.descricao.toLowerCase().includes(busca)) &&
+                       (uf === "" || p.estado === uf) &&
+                       (cidade === "" || p.cidade === cidade) &&
+                       (categoria === "" || p.categoria === categoria);
+            });
+            carregarGridExplorar(filtrados);
+        }
+
+        async function carregarDashboardSessao() {
+            document.getElementById('lblNomeSidebar').innerText = usuarioLogado.nome;
+            document.getElementById('lblCidadeSidebar').innerText = `${usuarioLogado.cidade} - ${usuarioLogado.estado}`;
+            document.getElementById('txtEditNome').value = usuarioLogado.nome;
+            
+            document.getElementById('editEstado').value = usuarioLogado.estado;
+            await carregarCidadesAPI('editEstado', 'editCidade');
+            document.getElementById('editCidade').value = usuarioLogado.cidade;
+
+            const corpoTabela = document.getElementById('listaMeusPedidosTabela');
+            corpoTabela.innerHTML = "";
+            const meusAnuncios = dbPedidos.filter(p => p.donoId === usuarioLogado.id);
+
+            if(meusAnuncios.length === 0) {
+                corpoTabela.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">Você não possui requisições publicadas.</td></tr>`;
+                return;
+            }
+
+            meusAnuncios.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.titulo}</strong></td>
+                    <td><button class="btn-ui secondary" style="padding:4px 10px; font-size:12px;" onclick="alternarStatusAtendido(${p.id})">${p.status === 'aberto' ? 'Marcar como Atendido ✓' : 'Reabrir Pedido ↺'}</button></td>
+                    <td style="display:flex; gap:10px;">
+                        <button class="btn-ui secondary" style="padding:6px 12px; font-size:13px;" onclick="abrirEdicaoDePedido(${p.id})">Editar</button>
+                        <button class="btn-ui secondary" style="padding:6px 12px; font-size:13px; color:red;" onclick="deletarPedido(${p.id})">Excluir</button>
+                    </td>
+                `;
+                corpoTabela.appendChild(tr);
+            });
+        }
+
+        // CHAT
+        function iniciarContatoPadrinho(donoId, donoNome) {
+            if(!usuarioLogado) return abrirModal('loginModal');
+            if(usuarioLogado.id === donoId) return alert("Você não pode apadrinhar seu próprio pedido.");
+
+            let chat = dbChats.find(c => (c.userA === usuarioLogado.id && c.userB === donoId) || (c.userA === donoId && c.userB === usuarioLogado.id));
+
+            if(!chat) {
+                chat = {
+                    id: Date.now(),
+                    userA: usuarioLogado.id, userANome: usuarioLogado.nome,
+                    userB: donoId, userBNome: donoNome,
+                    mensagens: [{ de: usuarioLogado.id, texto: "Olá! Eu vi o seu pedido no mural e quero te abençoar com esse presente. Como posso fazer para comprar e te enviar?" }]
+                };
+                dbChats.push(chat);
+                localStorage.setItem("p2p_chats", JSON.stringify(dbChats));
+            }
+            chatAtivoId = chat.id;
+            switchView('chat');
+        }
+
+        function carregarEstruturaMensagens() {
+            const containerAbas = document.getElementById('containerCanaisChat');
+            containerAbas.innerHTML = "";
+            const conversasAtivas = dbChats.filter(c => c.userA === usuarioLogado.id || c.userB === usuarioLogado.id);
+
+            if(conversasAtivas.length === 0) {
+                containerAbas.innerHTML = `<p style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Sem chats iniciados.</p>`;
+                document.getElementById('janelaConversacaoFoco').innerHTML = `<div style="padding:45px; text-align:center; color:var(--text-muted); margin:auto;"><h3>Selecione uma conversa.</h3></div>`;
+                return;
+            }
+
+            conversasAtivas.forEach(c => {
+                const outroNome = c.userA === usuarioLogado.id ? c.userBNome : c.userANome;
+                const divItem = document.createElement('div');
+                divItem.className = `chat-user-item ${chatAtivoId === c.id ? 'active' : ''}`;
+                divItem.onclick = () => carregarJanelaDeMensagemUnica(c.id);
+                divItem.innerHTML = `<strong>💬 Perfil: ${outroNome}</strong><span style="font-size:12px; color:var(--text-muted);">Alinhando detalhes...</span>`;
+                containerAbas.appendChild(divItem);
+            });
+
+            if(chatAtivoId) carregarJanelaDeMensagemUnica(chatAtivoId);
+        }
+
+        function carregarJanelaDeMensagemUnica(chatId) {
+            chatAtivoId = chatId;
+            const chat = dbChats.find(c => c.id === chatId);
+            const outroNome = chat.userA === usuarioLogado.id ? chat.userBNome : chat.userANome;
+            const janela = document.getElementById('janelaConversacaoFoco');
+
+            janela.innerHTML = `
+                <div style="padding:18px 25px; background:#FFF; border-bottom:1px solid var(--border-color); font-weight:700;">💝 Combinando entrega com: ${outroNome}</div>
+                <div class="chat-messages" id="caixaFocoMensagemScroll"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="inputChatTexto" placeholder="Digite uma mensagem..." onkeypress="checarEnvioTeclado(event)">
+                    <button class="btn-ui primary" onclick="enviarMensagemDigitada()">Enviar</button>
+                </div>
+            `;
+
+            const caixa = document.getElementById('caixaFocoMensagemScroll');
+            chat.mensagens.forEach(m => {
+                const divMsg = document.createElement('div');
+                divMsg.className = `msg ${m.de === usuarioLogado.id ? 'sent' : 'received'}`;
+                divMsg.innerText = m.texto;
+                caixa.appendChild(divMsg);
+            });
+            caixa.scrollTop = caixa.scrollHeight;
+        }
+
+        function enviarMensagemDigitada() {
+            const input = document.getElementById('inputChatTexto');
+            if(!input.value.trim()) return;
+
+            const chat = dbChats.find(c => c.id === chatAtivoId);
+            chat.mensagens.push({ de: usuarioLogado.id, texto: input.value });
+
+            localStorage.setItem("p2p_chats", JSON.stringify(dbChats));
+            carregarJanelaDeMensagemUnica(chatAtivoId);
+        }
+
+        function checarEnvioTeclado(e) {
+            if(e.key === 'Enter') enviarMensagemDigitada();
+        }
+
+        function actualizarContagemMensagens() {
+            const count = dbChats.filter(c => c.userA === usuarioLogado.id || c.userB === usuarioLogado.id).length;
+            document.getElementById('chat-count').innerText = count;
+        }
+
+        // STARTUP
+        inicializarEstadosAPI();
+        checarEstadoSessao();
+        carregarGridExplorar();
+    </script>
+</body>
+</html>
